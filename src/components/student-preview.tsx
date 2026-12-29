@@ -69,6 +69,7 @@ export function StudentPreview() {
       <ul className="preview-rule-list">
         {quiz.requireFullscreen && <li><ShieldCheck size={16} /> Fullscreen is required for the real assessment.</li>}
         {quiz.detectTabSwitch && <li><ShieldCheck size={16} /> Tab switching is monitored{quiz.terminateOnTabSwitch ? " and ends the real attempt." : "."}</li>}
+        {quiz.projectorMode && <li><ShieldCheck size={16} /> Questions appear on the classroom projector, not on this screen.</li>}
         {quiz.nextOnly && <li><ShieldCheck size={16} /> Questions use next-only navigation in the real assessment.</li>}
       </ul>
     </section>
@@ -99,7 +100,7 @@ export function StudentPreview() {
     {quiz.nextOnly && <p className="notice">Next-only navigation is enabled. Students can only continue forward in the real assessment.</p>}
     <article className="student-preview-question stack">
       <div className="row between wrap"><p className="eyebrow">Question {position + 1} of {quiz.questions.length} · {question.marks || 0} marks</p>{question.durationSeconds && <span className="question-countdown"><Clock size={17} /><strong>{question.durationSeconds}s per question</strong></span>}</div>
-      <h2><CodeContent text={question.text || "Question text will appear here."} /></h2>
+      {quiz.projectorMode ? <h2 className="read-projector">Read question {position + 1} on the projector</h2> : <h2><CodeContent text={question.text || "Question text will appear here."} /></h2>}
       <p className="muted">{questionTypes[question.type]}</p>
       {question.type === "MCQ" && question.options.map((option, index) => <button type="button" key={index} aria-pressed={answers[position] === String(index)} className={"option " + (answers[position] === String(index) ? "selected" : "")} onClick={() => setAnswers(current => ({ ...current, [position]: String(index) }))}><span>{String.fromCharCode(65 + index)}</span><CodeContent text={option || "Option text"} /></button>)}
       {question.type === "BLANK" && <label>Your answer<input value={answers[position] ?? ""} onChange={event => setAnswers(current => ({ ...current, [position]: event.target.value }))} /></label>}

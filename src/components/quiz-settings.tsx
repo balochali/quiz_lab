@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, Eye, Hand, Shuffle, ListChecks, Maximize, Monitor, ShieldAlert, Timer, Repeat2 } from "lucide-react";
+import { Check, Eye, Hand, Shuffle, ListChecks, Maximize, Monitor, Presentation, ShieldAlert, Timer, Repeat2 } from "lucide-react";
 import { settings, type QuizInput } from "@/lib/quiz-schema";
 
 type Setting = keyof typeof settings;
 const rules = [
+  { key: "projectorMode", Icon: Presentation, tone: "blue", help: "Students see only the question number and the answer options. You show each question on the projector." },
   { key: "nextOnly", Icon: ListChecks, tone: "violet", help: "Students advance with Next only. They cannot revisit or jump to other question tabs." },
   { key: "randomQuestions", Icon: Shuffle, tone: "violet", help: "Give students a different question order." },
   { key: "randomOptions", Icon: ListChecks, tone: "blue", help: "Reorder the answer options for multiple-choice questions." },
@@ -34,11 +35,11 @@ export function QuizSettings({ value, onChange }: { value: QuizInput; onChange: 
       <div className="settings-section-heading"><span className="settings-eyebrow">02 · QUIZ RULES</span><h3 id="attempt-rules-title">Make it work for your class</h3><p>Tap a card to turn a rule on or off.</p></div>
       <div className="settings-rule-grid">
         {rules.map(({ key, Icon, tone, help }) => {
-          const dependent = key === "terminateOnTabSwitch" && !value.detectTabSwitch;
+          const dependent = key === "terminateOnTabSwitch" ? !value.detectTabSwitch : key === "randomQuestions" && value.projectorMode;
           const enabled = !dependent && value[key];
           return <button type="button" role="switch" aria-checked={enabled} aria-labelledby={`rule-${key}-title`} aria-describedby={`rule-${key}-help`} disabled={dependent} key={key} className={`settings-rule settings-tone-${tone} ${enabled ? "settings-rule-enabled" : ""}`} onClick={() => onChange(key, !value[key])}>
             <span className="settings-icon"><Icon size={22} /></span>
-            <span className="settings-rule-copy"><strong id={`rule-${key}-title`}>{settings[key]}</strong><span className="settings-help" id={`rule-${key}-help`}>{dependent ? "Enable tab monitoring to use this rule." : help}</span></span>
+            <span className="settings-rule-copy"><strong id={`rule-${key}-title`}>{settings[key]}</strong><span className="settings-help" id={`rule-${key}-help`}>{dependent ? key === "randomQuestions" ? "Projector mode keeps one question order for the whole class." : "Enable tab monitoring to use this rule." : help}</span></span>
             <span className="settings-switch-area" aria-hidden="true"><span className="settings-switch"><span>{enabled && <Check size={12} />}</span></span><span>{dependent ? "Inactive" : enabled ? "On" : "Off"}</span></span>
           </button>;
         })}

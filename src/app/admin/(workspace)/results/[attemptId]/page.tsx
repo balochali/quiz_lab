@@ -65,6 +65,6 @@ export default async function Detail({ params, searchParams }: {
         </form>}
       </article>;
     })}</AnswerTabs></section>
-    <MonitoringTimeline events={attempt.violations} />
+    <MonitoringTimeline events={attempt.violations} finished={attempt.status !== "IN_PROGRESS"} />
   </>;
 }

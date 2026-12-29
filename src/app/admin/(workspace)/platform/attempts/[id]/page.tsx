@@ -20,5 +20,5 @@ export default async function AttemptDetail({ params }: { params: Promise<{ id: 
     {attempt.submittedAt && <><p>Submitted {formatKarachiDateTime(attempt.submittedAt)}</p><strong>{attempt.gradingPending ? "Awaiting grading" : finalMarks(attempt) + " / " + attempt.totalMarks}</strong></>}
   </section><section className="card stack"><h2>Saved answers</h2>{attempt.answers.map(answer => <article key={answer.id}>
     <h3>{answer.question.text}</h3><p>{answer.option?.text ?? answer.textAnswer} · {answer.question.type === "THEORY" && answer.awardedMarks === null ? "Pending" : answerScore(answer)} / {answer.question.marks} marks</p>
-  </article>)}</section><MonitoringTimeline events={attempt.violations} /></>;
+  </article>)}</section><MonitoringTimeline events={attempt.violations} finished={attempt.status !== "IN_PROGRESS"} /></>;
 }

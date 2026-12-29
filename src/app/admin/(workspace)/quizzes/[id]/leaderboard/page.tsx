@@ -14,7 +14,7 @@ export default async function Leaderboard({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const quiz = await db.quiz.findFirst({
     where: { id, adminId, published: true },
-    select: { title: true, course: true, showResults: true, resultsReleasedAt: true, expiresAt: true, closedAt: true },
+    select: { title: true, course: true, projectorMode: true, showResults: true, resultsReleasedAt: true, expiresAt: true, closedAt: true },
   });
   if (!quiz) notFound();
   const linkClosed = quizLinkClosed(quiz);
@@ -45,6 +45,10 @@ export default async function Leaderboard({ params }: { params: Promise<{ id: st
       <div><p className="eyebrow">{quiz.course}</p><h1>{quiz.title}</h1></div>
     </header>
     <QuizTabs id={id} active="leaderboard" />
+    {quiz.projectorMode && <section className="card row between wrap">
+      <div><h2>Projector</h2><p className="muted">Students see only the options. Show each question from this screen.</p></div>
+      <Link className="button primary" target="_blank" href={"/admin/projector/" + id}>Open projector</Link>
+    </section>}
     <section className="card stack">
       <h2>Quiz link</h2>
       {linkClosed ? <p role="status">The link is closed to new attempts.</p> : <>

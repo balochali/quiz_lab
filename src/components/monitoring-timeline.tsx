@@ -1,5 +1,5 @@
 import { Eye, Clock, ShieldCheck, Info, ArrowUpRight } from "lucide-react";
-import { durationLabel, formatKarachiDateTime, monitoringTimeline, type MonitoringEvent } from "@/lib/monitoring";
+import { durationLabel, formatKarachiDateTime, monitoringExits, monitoringTimeline, type MonitoringEvent } from "@/lib/monitoring";
 
 const descriptions: Record<string, { title: string; text: string; tone: string }> = {
   BLUR: { title: "Quiz window lost focus", text: "Keyboard focus moved away from the quiz. Browser controls, another window, or an operating-system dialog can cause this. The destination is not available.", tone: "amber" },
@@ -10,14 +10,20 @@ const descriptions: Record<string, { title: string; text: string; tone: string }
   FULLSCREEN_RESTORED: { title: "Fullscreen was restored", text: "Fullscreen was restored during the allowed recovery period.", tone: "mint" },
 };
 
-export function MonitoringTimeline({ events }: { events: MonitoringEvent[] }) {
+export function MonitoringTimeline({ events, finished }: { events: MonitoringEvent[]; finished: boolean }) {
   const timeline = monitoringTimeline(events);
+  const exits = monitoringExits(events);
+  const away = exits.reduce((sum, exit) => sum + (exit.durationMs ?? 0), 0);
   const legacy = timeline.filter(event => !event.context).length;
   return <section className="card stack result-monitoring monitoring-review">
     <div className="row between wrap"><h2><ShieldCheck size={23} /> Monitoring timeline</h2><span className="badge">{events.length} recorded events · Karachi time</span></div>
-    <p className="monitoring-explainer"><Info size={18} /><span>These are browser-reported signals, not proof of misconduct. Other websites, apps, and the exact reason for lost focus are not visible to QuizLab. Recorded intervals are based on server receipt times and may include network delay.</span></p>
+    <p className="monitoring-explainer"><Info size={18} /><span>These are browser-reported signals, not proof of misconduct. Other websites, apps, and the exact reason for lost focus are not visible to QuizLab. Clock times are when the server received each signal, so a slow connection can delay them.</span></p>
     {legacy > 0 && <p className="monitoring-legacy">{legacy} older/basic {legacy === 1 ? "record contains" : "records contain"} only an event type and timestamp. Question context, exact causes, and time away cannot be reconstructed for those records.</p>}
     <div className="monitoring-summary">{[["Focus losses", "BLUR"], ["Page hidden", "TAB_SWITCH"], ["Fullscreen exits", "FULLSCREEN_EXIT"]].map(([label, type]) => <div key={type}><strong>{events.filter(event => event.type === type).length}</strong><span>{label}</span></div>)}</div>
+    {exits.length > 0 && <div className="monitoring-exits"><div className="row between wrap"><h3>Every time this student left the quiz</h3><strong>{exits.length} {exits.length === 1 ? "exit" : "exits"} · {exits.some(exit => exit.durationMs === null) ? "at least " : ""}{durationLabel(away)} away in total</strong></div>
+      <div className="scroll"><table><thead><tr><th>Left at</th><th>Came back</th><th>Away for</th><th>Question</th><th>What happened</th></tr></thead><tbody>{exits.map(exit => <tr key={exit.id}>
+        <td>{formatKarachiDateTime(exit.start)}</td><td>{exit.end ? formatKarachiDateTime(exit.end) : exit.returnMissed ? "Came back, time not recorded" : finished ? "Did not return before the attempt ended" : "Not back yet"}</td>
+        <td><strong>{exit.durationMs === null ? "—" : durationLabel(exit.durationMs)}</strong></td><td>{exit.questionNumber ?? "—"}</td><td>{exit.label}</td></tr>)}</tbody></table></div></div>}
     {!events.length ? <p>No monitoring events recorded.</p> : <ol className="monitoring-event-list">{timeline.map(event => {
       const info = descriptions[event.type] ?? { title: event.type, text: "A browser monitoring event was recorded.", tone: "violet" };
       const focusPair = event.interval?.loss.type === "BLUR";

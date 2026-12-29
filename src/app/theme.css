@@ -255,3 +255,16 @@ progress,progress::-webkit-progress-bar { background:#dfe5f2; }progress::-webkit
 .exam-colorful h2.multiline { font-family:inherit; font-size:1.3rem; font-weight:650; letter-spacing:0; line-height:1.5; text-wrap:pretty; }
 @media(max-width:720px) { .exam-colorful { padding:1.1rem; width:min(100% - 1rem,58rem); }.exam-colorful nav.row { gap:.4rem; }.exam-colorful nav.row button { padding:.4rem .7rem; min-width:42px; } }
 .exam-colorful nav button.primary:disabled { opacity:1; }
+
+/* Projector screen and options-only exam */
+.projector { min-height:100dvh; display:grid; grid-template-rows:auto 1fr auto; background:#fff; }
+.projector > header,.projector > footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.8rem 1.2rem; padding:1rem clamp(1rem,3vw,2.5rem); }
+.projector > header { background:var(--ink); }.projector > header .brand { color:#fff; min-width:0; overflow-wrap:anywhere; }
+.projector > section { display:grid; align-content:center; gap:1.2rem; padding:clamp(1rem,4vw,4rem); min-width:0; }
+.projector-number { font:800 clamp(2rem,4vw,3.4rem)/1 var(--display); color:var(--a); }.projector-number small { font-size:.45em; font-weight:650; color:var(--muted); }
+.projector h1 { margin:0; font-family:inherit; font-weight:650; letter-spacing:0; line-height:1.35; text-wrap:pretty; overflow-wrap:anywhere; }
+.projector h1 .quiz-code-block { font-size:.72em; }.projector h1 .quiz-code-block code { font-size:1em; line-height:1.5; }.projector h1 .quiz-code-language { font-size:.5em; }
+.projector > footer { border-top:2px solid var(--line); }.projector > footer p { font-size:1.2rem; font-weight:650; color:var(--muted); }
+.projector > footer button { min-height:52px; font-size:1.1rem; padding:.7rem 1.3rem; }.projector .timer { font-size:1.6rem; }
+.read-projector { padding:1.2rem 1.4rem; border-radius:16px; background:var(--c); color:var(--ink); font-size:1.45rem; }
+.monitoring-exits { display:grid; gap:.8rem; }

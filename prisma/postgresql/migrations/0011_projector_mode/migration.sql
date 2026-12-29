@@ -1,0 +1,1 @@
+ALTER TABLE "Quiz" ADD COLUMN "projectorMode" BOOLEAN NOT NULL DEFAULT false;

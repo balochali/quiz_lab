@@ -18,7 +18,7 @@ import { QuizSettings } from "./quiz-settings";
 const blank: QuizInput = {
   title: "", course: "", opensAt: null, expiresAt: null, semester: "", description: "", instructions: "", durationMinutes: 15, totalMarks: 10,
   randomQuestions: false, randomOptions: false, requireFullscreen: true, detectTabSwitch: true,
-  terminateOnTabSwitch: true, autoSubmit: true, multipleAttempts: false, nextOnly: false, showResults: true, questions: [],
+  terminateOnTabSwitch: true, autoSubmit: true, multipleAttempts: false, nextOnly: false, projectorMode: false, showResults: true, questions: [],
 };
 
 const steps = ["Quiz information", "Questions", "Settings", "Publish"];
@@ -179,6 +179,7 @@ export function Wizard({ subjects, initial, id, code, locked = false }: { subjec
     {publishedCode && savedId && <QuizTabs id={savedId} active="questions" />}
     <div className="row wrap studio-top-actions">
       {publishedCode && <button type="button" className="primary" aria-haspopup="dialog" aria-expanded={shareOpen} onClick={() => setShareOpen(true)}><Rocket size={17} /> Share quiz</button>}
+      {publishedCode && savedId && quiz.projectorMode && <Link className="button" target="_blank" href={"/admin/projector/" + savedId}>Open projector</Link>}
       {!locked && <button type="button" disabled={busy} className="button" onClick={() => void persist(false)}><Save size={17} />{busy ? "Saving…" : "Save draft & continue later"}</button>}
       <button type="button" className="button student-view-button" onClick={openStudentPreview}><Eye size={17} /> Student view <ArrowRight size={16} /></button>
     </div>
@@ -354,7 +355,7 @@ export function Wizard({ subjects, initial, id, code, locked = false }: { subjec
           <section className="publish-rules" aria-labelledby="publish-rules-title">
             <div className="row between wrap"><div className="publish-section-title"><span><ShieldCheck size={23} /></span><div><span className="publish-eyebrow">ONE LAST LOOK</span><h3 id="publish-rules-title">Your quiz rules</h3></div></div><button type="button" onClick={() => setStep(2)}>Edit settings <ArrowRight size={15} /></button></div>
             <div className="publish-result-policy"><Eye size={20} /><div><strong>{quiz.showResults ? "Scores shown after each attempt" : "You choose when results go live"}</strong><p>{quiz.showResults ? "Students receive their results automatically." : "Release scores when you are ready from the quiz controls."}{quiz.questions.some(q => q.type === "THEORY") && " Written answers need grading before final scores appear."}</p></div></div>
-            <div className="publish-rule-tags">{Object.entries(settings).filter(([key]) => quiz[key as keyof typeof settings] && (key !== "terminateOnTabSwitch" || quiz.detectTabSwitch)).map(([key, label], index) => <span key={key} className={"publish-rule-tag publish-rule-tag-" + index % 4}><Check size={14} />{label}</span>)}</div>
+            <div className="publish-rule-tags">{Object.entries(settings).filter(([key]) => quiz[key as keyof typeof settings] && (key !== "terminateOnTabSwitch" || quiz.detectTabSwitch) && (key !== "randomQuestions" || !quiz.projectorMode)).map(([key, label], index) => <span key={key} className={"publish-rule-tag publish-rule-tag-" + index % 4}><Check size={14} />{label}</span>)}</div>
           </section>
           <div className="publish-launch">
             <div><span className="publish-eyebrow">{readiness.length ? "A FEW DETAILS TO CHECK" : "READY FOR YOUR CLASS"}</span><h3>{readiness.length ? "Review before takeoff" : quiz.opensAt ? "Your quiz is ready to schedule" : "Let the learning begin"}</h3><p>{readiness.length ? "Use the publish readiness panel to find what needs attention." : "Publish to get the student link and share it with your class."}</p></div>

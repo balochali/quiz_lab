@@ -11,10 +11,10 @@ import type { studentState } from "@/lib/attempt";
 type State = NonNullable<Awaited<ReturnType<typeof studentState>>>;
 type JoinQuiz = {
   code: string; title: string; course: string; durationMinutes: number; instructions: string; description: string;
-  requireFullscreen: boolean; detectTabSwitch: boolean; terminateOnTabSwitch: boolean; _count: { questions: number };
+  requireFullscreen: boolean; detectTabSwitch: boolean; terminateOnTabSwitch: boolean; projectorMode: boolean; _count: { questions: number };
 };
 type Event = "SUBMIT" | "TIME" | "BLUR" | "TAB_SWITCH" | "FULLSCREEN_EXIT" | "FULLSCREEN_RESTORED" | "FOCUS" | "VISIBLE";
-type Observation = { questionId?: string; visibility: DocumentVisibilityState; hasFocus: boolean; fullscreen: boolean };
+type Observation = { questionId?: string; visibility: DocumentVisibilityState; hasFocus: boolean; fullscreen: boolean; awayMs?: number };
 
 export function Exam({ quiz, initial }: { quiz?: JoinQuiz; initial?: Extract<State, { phase: "active" }> }) {
   const [attempt, setAttempt] = useState(initial);
@@ -31,6 +31,8 @@ export function Exam({ quiz, initial }: { quiz?: JoinQuiz; initial?: Extract<Sta
   const questionRef = useRef<string | undefined>(undefined);
   const focusLostRef = useRef(false);
   const pageHiddenRef = useRef(false);
+  // Measured on this device, so a slow connection does not change how long an exit lasted.
+  const leftAt = useRef<Partial<Record<Event, number>>>({});
   const monitoringQueue = useRef<Promise<void>>(Promise.resolve());
   const [openedQuestion, setOpenedQuestion] = useState<string | null>(null);
   const [questionDeadlines, setQuestionDeadlines] = useState<Record<string, number>>({});
@@ -170,17 +172,22 @@ export function Exam({ quiz, initial }: { quiz?: JoinQuiz; initial?: Extract<Sta
   useEffect(() => {
     if (!attempt?.policy || !ready) return;
     const policy = attempt.policy;
-    function report(type: Event) {
-      const context: Observation = { questionId: questionRef.current, visibility: document.visibilityState, hasFocus: document.hasFocus(), fullscreen: !!document.fullscreenElement };
+    function observe(returnedFrom?: Event): Observation {
+      const left = returnedFrom && leftAt.current[returnedFrom];
+      return { questionId: questionRef.current, visibility: document.visibilityState, hasFocus: document.hasFocus(), fullscreen: !!document.fullscreenElement, ...(left === undefined ? {} : { awayMs: Math.round(performance.now() - left) }) };
+    }
+    function report(type: Event, returnedFrom?: Event) {
+      const context = observe(returnedFrom);
       monitoringQueue.current = monitoringQueue.current.then(() => send(type, false, context));
     }
     function visibility() {
-      if (!document.hidden) { if (pageHiddenRef.current) { pageHiddenRef.current = false; report("VISIBLE"); } return; }
+      if (!document.hidden) { if (pageHiddenRef.current) { pageHiddenRef.current = false; report("VISIBLE", "TAB_SWITCH"); } return; }
       if (!document.hidden || (!policy.detectTabSwitch && !graceRef.current)) return;
       if (pageHiddenRef.current) return;
       pageHiddenRef.current = true;
+      leftAt.current.TAB_SWITCH = performance.now();
       if (policy.terminateOnTabSwitch || graceRef.current) {
-        const context: Observation = { questionId: questionRef.current, visibility: document.visibilityState, hasFocus: document.hasFocus(), fullscreen: !!document.fullscreenElement };
+        const context = observe();
         ending.current = true; setStopped("TAB_SWITCH");
         void fullscreenRequest.current.then(() => send("TAB_SWITCH", true, context));
       }
@@ -188,8 +195,9 @@ export function Exam({ quiz, initial }: { quiz?: JoinQuiz; initial?: Extract<Sta
     }
     function fullscreen() {
       if (!policy.requireFullscreen || ending.current) return;
-      const context: Observation = { questionId: questionRef.current, visibility: document.visibilityState, hasFocus: document.hasFocus(), fullscreen: !!document.fullscreenElement };
+      const context = observe(document.fullscreenElement ? "FULLSCREEN_EXIT" : undefined);
       if (!document.fullscreenElement && !graceRef.current) {
+        leftAt.current.FULLSCREEN_EXIT = performance.now();
         const deadline = Date.now() + offset + 5000;
         graceRef.current = deadline;
         setFullscreenGrace(deadline);
@@ -200,8 +208,8 @@ export function Exam({ quiz, initial }: { quiz?: JoinQuiz; initial?: Extract<Sta
         fullscreenRequest.current = fullscreenRequest.current.then(() => send("FULLSCREEN_RESTORED", false, context));
       }
     }
-    function blur() { focusLostRef.current = true; report("BLUR"); }
-    function focus() { if (focusLostRef.current) { focusLostRef.current = false; report("FOCUS"); } }
+    function blur() { focusLostRef.current = true; leftAt.current.BLUR = performance.now(); report("BLUR"); }
+    function focus() { if (focusLostRef.current) { focusLostRef.current = false; report("FOCUS", "BLUR"); } }
     document.addEventListener("visibilitychange", visibility);
     document.addEventListener("fullscreenchange", fullscreen);
     window.addEventListener("blur", blur);
@@ -311,6 +319,8 @@ export function Exam({ quiz, initial }: { quiz?: JoinQuiz; initial?: Extract<Sta
     <h1>{quiz.title}</h1><p>{quiz.course} · {quiz.durationMinutes} min · {quiz._count.questions} questions</p>
     <QuizMarkdown text={quiz.description} />
     <aside className="notice"><strong>Before you start</strong><QuizMarkdown text={quiz.instructions} />
+      {quiz.projectorMode && <p>Questions appear on the classroom projector. Your screen shows the question number and the answer options.</p>}
+      <p>The time and length of every exit from fullscreen or this window is recorded for your lecturer.</p>
       {quiz.requireFullscreen && <p>If you exit fullscreen, return within 5 seconds. Switching tabs during that warning ends your attempt immediately.</p>}
       {quiz.detectTabSwitch && quiz.terminateOnTabSwitch && <p>Switching tabs ends your attempt.</p>}
     </aside>
@@ -365,7 +375,7 @@ export function Exam({ quiz, initial }: { quiz?: JoinQuiz; initial?: Extract<Sta
     <motion.section key={question.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card stack">
       <p className="eyebrow">Question {position + 1} of {questions.length} · {question.marks} marks</p>
       {questionSeconds != null && <div className={"question-countdown " + (questionSeconds === 0 ? "question-countdown-warning" : "")} role="status"><Clock size={20} /><strong>Question timer: {Math.floor(questionSeconds / 60)}:{String(questionSeconds % 60).padStart(2, "0")}</strong><span>{questionSeconds === 0 ? "Time is up. This answer is locked." : "Answers lock at zero. The timer continues when you leave this question."}</span></div>}
-      <h2 className="multiline"><CodeContent text={question.text} /></h2>
+      {attempt.policy.projectorMode ? <h2 className="read-projector">Read question {position + 1} on the projector</h2> : <h2 className="multiline"><CodeContent text={question.text} /></h2>}
       {question.type === "MCQ" && question.options.map((option, index) => <button key={option.id} disabled={busy || questionLocked} aria-pressed={answers[question.id] === option.id}
         className={"option " + (answers[question.id] === option.id ? "selected" : "")} onClick={() => choose(question.id, option.id)}>
         <span>{String.fromCharCode(65 + index)}</span><CodeContent text={option.text} /></button>)}

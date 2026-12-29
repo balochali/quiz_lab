@@ -9,7 +9,7 @@ export const settings = {
   autoSubmit: "Automatically submit at expiry",
   multipleAttempts: "Allow repeat attempts",
   nextOnly: "Next-only navigation",
-
+  projectorMode: "Questions on projector only",
 } as const;
 
 export const questionTypes = { MCQ: "Multiple choice", BLANK: "Fill in the blank", THEORY: "Theory / written answer" } as const;
@@ -30,6 +30,7 @@ export const quizSchema = z.object({
   autoSubmit: z.boolean(),
   multipleAttempts: z.boolean(),
   nextOnly: z.boolean().default(false),
+  projectorMode: z.boolean().default(false),
   showResults: z.boolean(),
   opensAt: z.iso.datetime().nullable(),
   expiresAt: z.iso.datetime().nullable(),

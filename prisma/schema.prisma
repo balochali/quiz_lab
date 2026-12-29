@@ -33,6 +33,7 @@ model Subject {
 
 model Quiz {
  nextOnly Boolean @default(false)
+ projectorMode Boolean @default(false)
  draftData String?
  id String @id @default(cuid())
  code String @unique @default(cuid())
