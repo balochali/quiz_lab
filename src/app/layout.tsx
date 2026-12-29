@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/figtree";
 import "./globals.css";
+import "./theme.css";
 
 export const metadata: Metadata = {
   title: "QuizLab · University assessments",

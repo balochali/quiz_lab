@@ -11,6 +11,7 @@ import { getQuizIssues, quizFieldId, type QuizIssue } from "@/lib/quiz-validatio
 import { SubjectPicker } from "./subject-picker";
 import { CodeEditor } from "./code-editor";
 import { CodeContent } from "./code-content";
+import { QuizTabs } from "./quiz-tabs";
 import { QuizShareDialog } from "./quiz-share-dialog";
 import { QuizSettings } from "./quiz-settings";
 
@@ -174,11 +175,10 @@ export function Wizard({ subjects, initial, id, code, locked = false }: { subjec
   }
 
   return <div className="quiz-studio">
-    <header className="studio-heading"><Link href="/admin/quizzes">← Quiz library</Link><h1>{id ? quiz.title : "Create a quiz"}</h1>
-      <p className="muted">Turn your next lesson into a great challenge.</p><span className="studio-heading-tag"><Sparkles size={15} /> Quiz creation studio</span></header>
+    <header className="studio-heading"><Link href="/admin/quizzes">← Quizzes</Link><h1>{id ? quiz.title : "Create a quiz"}</h1></header>
+    {publishedCode && savedId && <QuizTabs id={savedId} active="questions" />}
     <div className="row wrap studio-top-actions">
       {publishedCode && <button type="button" className="primary" aria-haspopup="dialog" aria-expanded={shareOpen} onClick={() => setShareOpen(true)}><Rocket size={17} /> Share quiz</button>}
-      {publishedCode && savedId && <Link className="button" href={"/admin/quizzes/" + savedId + "/leaderboard"}>Results and leaderboard</Link>}
       {!locked && <button type="button" disabled={busy} className="button" onClick={() => void persist(false)}><Save size={17} />{busy ? "Saving…" : "Save draft & continue later"}</button>}
       <button type="button" className="button student-view-button" onClick={openStudentPreview}><Eye size={17} /> Student view <ArrowRight size={16} /></button>
     </div>

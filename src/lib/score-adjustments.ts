@@ -9,3 +9,8 @@ export function matchesStudent(row: { studentName: string; rollNumber: string },
   const term = normalize(query);
   return !term || normalize(row.studentName).includes(term) || normalize(row.rollNumber).includes(term);
 }
+
+export function averageScore(items: { score: number | null; total: number }[]) {
+  const marked = items.filter(item => item.score !== null && item.total > 0);
+  return marked.length ? Math.round(marked.reduce((sum, item) => sum + (item.score ?? 0) * 100 / item.total, 0) / marked.length) : null;
+}

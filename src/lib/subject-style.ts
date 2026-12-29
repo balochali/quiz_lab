@@ -8,5 +8,5 @@ export function subjectStyle(name: string) {
   const hash = Array.from(key).reduce((value, char) => ((value * 31) + char.charCodeAt(0)) >>> 0, 7);
   const theme = themes[hash % themes.length];
   const Icon = icons[Math.floor(hash / themes.length) % icons.length];
-  return { Icon, theme, label: "Your teaching collection" };
+  return { Icon, theme };
 }

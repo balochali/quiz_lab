@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { settleExpired } from "@/lib/attempt";
 import { formatQuizOpening, quizLinkClosed } from "@/lib/quiz-schedule";
+import { QuizTabs } from "@/components/quiz-tabs";
 import { statusLabel } from "@/lib/quiz-schema";
 
 export default async function Leaderboard({ params }: { params: Promise<{ id: string }> }) {
@@ -36,11 +37,14 @@ export default async function Leaderboard({ params }: { params: Promise<{ id: st
     if (!bestAttempts[index - 1] || finalMarks(attempt) !== finalMarks(bestAttempts[index - 1])) rank = index + 1;
     ranked.push({ ...attempt, rank });
   }
+  // Students with equal scores stand on the same step.
+  const podium = [1, 2, 3].map(place => ranked.filter(attempt => attempt.rank === place)).filter(step => step.length);
   return <>
     <header className="stack">
-      <Link href="/admin/quizzes">← Quiz library</Link>
-      <div><p className="eyebrow">{quiz.course}</p><h1>Leaderboard</h1><p>{quiz.title}</p></div>
+      <Link href="/admin/quizzes">← Quizzes</Link>
+      <div><p className="eyebrow">{quiz.course}</p><h1>{quiz.title}</h1></div>
     </header>
+    <QuizTabs id={id} active="leaderboard" />
     <section className="card stack">
       <h2>Quiz link</h2>
       {linkClosed ? <p role="status">The link is closed to new attempts.</p> : <>
@@ -57,8 +61,11 @@ export default async function Leaderboard({ params }: { params: Promise<{ id: st
             <form action={releaseResults.bind(null, id)}><button className="primary">Release results to students</button></form></>}
     </section>
     <section className="card scroll stack">
-      <h2>Rankings</h2>
+      <h2>Leaderboard</h2>
       <p className="muted">Best fully graded attempt per roll number. Equal scores share a rank.</p>
+      {podium.length > 1 && <ol className="podium" aria-label="Top ranks">{podium.map(step => <li key={step[0].rank} className={"podium-" + step[0].rank}>
+        {step.slice(0, 3).map(attempt => <strong key={attempt.id}>{attempt.studentName}</strong>)}{step.length > 3 && <strong>and {step.length - 3} more</strong>}
+        <span>{finalMarks(step[0])} / {step[0].totalMarks}</span><b><span className="sr-only">Rank </span>{step[0].rank}</b></li>)}</ol>}
       {ranked.length ? <table>
         <thead><tr><th>Rank</th><th>Student</th><th>Roll number</th><th>Score</th><th>Status</th></tr></thead>
         <tbody>{ranked.map(attempt => <tr key={attempt.id}><td>{attempt.rank}</td>

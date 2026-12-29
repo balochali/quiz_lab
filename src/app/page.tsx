@@ -1,23 +1,24 @@
 import Link from "next/link";
-import { ArrowRight, Zap, BookOpen, Trophy, Clock } from "lucide-react";
-
-import { QuizArt } from "@/components/quiz-art";
+import { ArrowRight, Trophy } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { WarmUp } from "@/components/warm-up";
 
 export default function Home() {
-  return <main className="landing">
-    <div className="brand"><span><Zap size={20} /></span> QuizLab</div>
-    <section className="hero landing-hero">
-      <p className="eyebrow">University assessment workspace</p>
-      <h1>Big ideas.<br />Brilliant quizzes.</h1>
-      <QuizArt />
-      <p>Create an assessment, share a link with your class, and get results as students finish.</p>
-      <Link className="button light" href="/admin/dashboard">Lecturer workspace <ArrowRight size={17} /></Link>
-    </section>
-    <div className="landing-features">
-      <article className="card"><BookOpen /><h3>Build your challenge</h3><p>Your subjects. Your questions. Your class.</p></article>
-      <article className="card"><Clock /><h3>Ready, set, quiz</h3><p>Scheduled starts and a focused exam experience.</p></article>
-      <article className="card"><Trophy /><h3>See the progress</h3><p>Automatic grading and results in one place.</p></article>
-    </div>
-    <p className="muted">Taking a quiz? Open the link shared by your lecturer. Looking for your marks? <Link href="/student">Student sign in</Link></p>
-  </main>;
+  return <div className="landing">
+    <header><div className="brand"><BrandMark /> QuizLab</div><nav aria-label="Sign in"><Link href="/student">Student sign in</Link><Link className="button" href="/admin/dashboard">Lecturer workspace</Link></nav></header>
+    <main>
+      <section className="landing-hero">
+        <div><h1>Quiz day, minus the paperwork.</h1>
+          <p>Lecturers build a quiz and share one link. Students answer against the clock. Marks land in one place.</p>
+          <div className="row wrap"><Link className="button primary" href="/admin/dashboard">Build a quiz <ArrowRight size={18} /></Link><Link className="button" href="/student"><Trophy size={18} /> See my marks</Link></div></div>
+        <WarmUp />
+      </section>
+      <section className="landing-steps" aria-label="How QuizLab works">
+        <article><h2>Build</h2><p>Mix multiple choice, short answers, code and written questions.</p></article>
+        <article><h2>Share</h2><p>Send one link. Set when it opens, when it closes and how long it lasts.</p></article>
+        <article><h2>Review</h2><p>See scores, the leaderboard and every answer, then release the marks.</p></article>
+      </section>
+      <p className="muted">Taking a quiz? Open the link your lecturer shared with you.</p>
+    </main>
+  </div>;
 }

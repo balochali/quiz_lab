@@ -11,6 +11,8 @@
     "vercel-build": "node scripts/vercel-build.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource-variable/figtree": "^6.0.0",
     "@prisma/client": "6.19.3",
     "class-variance-authority": "^0.7",
     "clsx": "^2",

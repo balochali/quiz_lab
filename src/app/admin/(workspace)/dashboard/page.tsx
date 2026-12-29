@@ -2,7 +2,8 @@ import Link from "next/link";
 import { BarChart3, BookOpen, Plus, Radio } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { QuizArt } from "@/components/quiz-art";
+import { CopyLink } from "@/components/copy-link";
+import { quizLinkClosed, upcomingOpening } from "@/lib/quiz-schedule";
 import { QuizList } from "@/components/quiz-list";
 
 export default async function Dashboard() {
@@ -15,21 +16,21 @@ export default async function Dashboard() {
       include: { _count: { select: { questions: true, attempts: true } } } }),
   ]);
   const metrics = [
-    { Icon: BookOpen, value: total, label: "Total quizzes" },
-    { Icon: Radio, value: published, label: "Published quizzes" },
-    { Icon: BarChart3, value: attempts, label: "Student attempts" },
+    { Icon: BookOpen, value: total, label: "Total quizzes", href: "/admin/quizzes" },
+    { Icon: Radio, value: published, label: "Published quizzes", href: "/admin/quizzes" },
+    { Icon: BarChart3, value: attempts, label: "Student attempts", href: "/admin/results" },
   ];
+  const live = recent.find(quiz => quiz.published && !quizLinkClosed(quiz));
   return <>
-    <section className="hero dashboard-hero row between wrap">
-      <div><p className="eyebrow">Assessment studio</p><h1>Make learning<br />a little more lively.</h1>
-      <p>Build lab quizzes, share them with your class, and track results.</p></div>
-      <QuizArt />
-      <Link className="button light" href="/admin/quizzes/create"><Plus size={19} /> Create new quiz</Link>
+    <section className="hero">
+      <div className="hero-copy"><h1>What are we quizzing today?</h1>
+        <p>Build a quiz, share one link with your class, and watch the results arrive.</p>
+        <Link className="button hero-action" href="/admin/quizzes/create"><Plus size={19} /> Create a quiz</Link></div>
+      {live && <article className="quiz-ticket"><p>{upcomingOpening(live.opensAt) ? "Opening soon" : "Open now"}</p><h2>{live.title}</h2><span>{live.course} · {live._count.attempts} attempts so far</span><CopyLink code={live.code} /></article>}
     </section>
-    <div className="row between wrap"><div><p className="eyebrow">Your workspace at a glance</p><h2>Ready for your next class?</h2></div><Link href="/admin/subjects">Explore your subjects →</Link></div>
     <section className="metrics">
-      {metrics.map(({ Icon, value, label }) => (
-        <article className="card metric" key={label}><Icon size={22} /><strong>{value}</strong><span>{label}</span></article>
+      {metrics.map(({ Icon, value, label, href }) => (
+        <Link className="metric" key={label} href={href}><Icon size={24} /><strong>{value}</strong><span>{label}</span></Link>
       ))}
     </section>
     <div className="row between"><h2>Recent quizzes</h2><Link href="/admin/quizzes">View all</Link></div>

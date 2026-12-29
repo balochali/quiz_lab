@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Download, Users, Trophy, Clock, RefreshCw, Search, PencilLine, Trash2, UserRoundPen } from "lucide-react";
 import { subjectStyle } from "@/lib/subject-style";
 import { finalMarks, matchesStudent } from "@/lib/score-adjustments";
+import { QuizTabs } from "./quiz-tabs";
 import { AdjustMarksDialog } from "./adjust-marks-dialog";
 import { ManageAttemptDialog } from "./manage-attempt-dialog";
 import { statusLabel } from "@/lib/quiz-schema";
@@ -66,6 +67,7 @@ export function ResultsBrowser({ quizzes, results, subjects, initialQuiz = "", c
     <div className="results-metrics"><div><span>Student attempts</span><strong>{stats.count}</strong><small>{quiz ? "This quiz" : subject ?? "All subjects"}</small></div><div><span>Graded submissions</span><strong>{stats.graded}</strong><small>Final scores available</small></div><div><span>Average score</span><strong>{stats.average === null ? "—" : stats.average + "%"}</strong><small>Graded submissions only</small></div><div><span>Awaiting grading</span><strong>{stats.pending}</strong><small>Written answers to review</small></div></div>
     {quiz ? <>
       <button type="button" onClick={() => choose("")}><ArrowLeft size={16} /> Back to quizzes</button>
+      <QuizTabs id={quiz.id} active="results" />
       <section className="card results-quiz-detail"><div className="row between wrap"><div><p className="eyebrow">{quiz.course}</p><h2 ref={heading} tabIndex={-1}>{quiz.title}</h2><p className="muted">{rows.length} student attempts</p></div>{canExport ? <button className="primary" type="button" disabled={exporting} onClick={() => void exportExcel()}><Download size={17} />{exporting ? "Preparing Excel…" : "Export to Excel"}</button> : <span className="badge">Export disabled by administrator</span>}</div>
         {exportError && <p className="error" role="alert">{exportError}</p>}
         <div className="results-student-search"><label><span className="row"><Search size={17} /> Find a student</span><input type="search" value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} placeholder="Search name or roll number — any letter case" /></label><small>{filteredRows.length} matching of {rows.length} attempts. Excel exports all attempts for this quiz.</small></div>

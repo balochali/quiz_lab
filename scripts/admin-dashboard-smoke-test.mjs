@@ -21,7 +21,7 @@ try {
   student = await db.student.create({ data: { name: "Profile fixture " + tag, rollNumber: tag.toUpperCase(), semester: "3" } });
   const dashboard = await page("/admin/platform", admin);
   assert.equal(dashboard.response.status, 200);
-  for (const text of ["Admin dashboard", "Manage users", "Learning in motion", "Your community", "Platform signals", "not currently tracked"]) assert.ok(dashboard.html.includes(text), text);
+  for (const text of ["A view of your whole campus", "Manage lecturers", "All attempts", "Learning in motion", "Your community", "Platform signals", "not currently tracked"]) assert.ok(dashboard.html.includes(text), text);
   const users = await page("/admin/platform/users?q=" + encodeURIComponent(lecturer.email), admin);
   assert.equal(users.response.status, 200);
   assert.ok(users.html.includes(lecturer.email));

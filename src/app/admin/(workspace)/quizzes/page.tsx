@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Layers3, Plus, Search, Sparkles } from "lucide-react";
+import { BookOpen, Layers3, Plus, Search } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { subjectStyle } from "@/lib/subject-style";
@@ -22,12 +22,12 @@ export default async function Quizzes({ searchParams }: { searchParams: Promise<
 
   return <>
     <header className="library-header row between wrap">
-      <div><p className="eyebrow"><Sparkles size={15} /> Your assessment collection</p><h1>Quiz library</h1><p className="muted">Every subject. Every challenge. All in one place.</p></div>
+      <div><h1>Quizzes</h1><p className="muted">Open a quiz, copy its link, or check who is on top.</p></div>
       <Link className="button primary" href="/admin/quizzes/create"><Plus size={18} /> Create new quiz</Link>
     </header>
     <section className="library-filters card stack" aria-labelledby="filter-subjects-title">
       <div className="row between wrap">
-        <div><h2 id="filter-subjects-title">Find your next quiz</h2><p className="muted">Explore your library by subject.</p></div>
+        <div><h2 id="filter-subjects-title">Find a quiz</h2></div>
         <span className="subject-total"><Layers3 size={16} />{total} {total === 1 ? "quiz" : "quizzes"} in your library</span>
       </div>
       <nav className="subject-filter-list" aria-label="Filter quizzes by subject">

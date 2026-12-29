@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, CircleDot, MinusCircle, XCircle } from "lucide-react";
+import { ScoreRing } from "@/components/score-ring";
 import { AnswerTabs } from "@/components/answer-tabs";
 import { CodeContent } from "@/components/code-content";
 import { formatKarachiDateTime } from "@/lib/monitoring";
@@ -21,7 +22,7 @@ export default async function StudentAttempt({ params }: { params: Promise<{ id:
   return <>
     <header><Link href="/student">← My results</Link><p className="eyebrow">{attempt.course}</p><h1>{attempt.title}</h1><p className="muted">{statusLabel(attempt.status)}{attempt.submittedAt && " · " + formatKarachiDateTime(attempt.submittedAt)}</p></header>
     <section className="card stack">
-      {attempt.score !== null ? <div className="score">{attempt.score} / {attempt.total}</div> : <p className="notice">{attempt.gradingPending ? "Your written answers are awaiting grading." : "Your lecturer has not released the marks yet."}</p>}
+      {attempt.score !== null ? <div className="score-line"><ScoreRing percent={attempt.total > 0 ? Math.round(attempt.score * 100 / attempt.total) : null} label="Your score" /><div className="score">{attempt.score} / {attempt.total}</div></div> : <p className="notice">{attempt.gradingPending ? "Your written answers are awaiting grading." : "Your lecturer has not released the marks yet."}</p>}
       {attempt.adjusted && <p className="muted">Your lecturer adjusted the final marks, so they can differ from the question total.</p>}
       {attempt.questions && <p>{count("correct")} correct · {count("incorrect")} incorrect{count("partial") > 0 && " · " + count("partial") + " partial"} · {count("unanswered")} unanswered</p>}
       {attempt.score !== null && !attempt.questions && <p className="notice">The question review opens when this quiz closes for everyone.</p>}

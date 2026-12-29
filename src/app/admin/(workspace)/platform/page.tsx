@@ -8,7 +8,7 @@ export default async function PlatformOverview() {
   await requireSuperAdmin();
   const { lecturers, students, quizzes, attempts, subjects, suspended, pending, queryMs, days, completed, active } = await loadPlatformOverview();
   return <>
-    <header className="admin-dashboard-hero"><div><p className="eyebrow">Platform administration</p><h1>A view of your whole campus</h1><p>Manage your community, follow assessment activity, and keep teaching moving.</p></div><Link className="button primary" href="/admin/platform/users"><Users size={18} /> Manage users <ArrowUpRight size={16} /></Link></header>
+    <header className="admin-dashboard-hero"><div><p className="eyebrow">Platform administration</p><h1>A view of your whole campus</h1><p>Manage your community, follow assessment activity, and keep teaching moving.</p></div><Link className="button primary" href="/admin/platform/lecturers"><Users size={18} /> Manage lecturers <ArrowUpRight size={16} /></Link></header>
     <section className="admin-dashboard-metrics">{[
       { label: "Lecturers", count: lecturers, href: "lecturers", Icon: GraduationCap, note: suspended + " suspended" },
       { label: "Students", count: students, href: "students", Icon: Users, note: "Across the platform" },
