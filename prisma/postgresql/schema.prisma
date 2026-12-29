@@ -89,7 +89,23 @@ model Student {
  rollNumber String @unique
  name String
  semester String
+ accountId String?
+ account StudentAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
  attempts QuizAttempt[]
+ @@index([accountId])
+}
+// One sign-in per real student. Student rows keep the roll number exactly as it was typed at the time.
+model StudentAccount {
+ id String @id @default(cuid())
+ rollNumber String @unique
+ name String
+ photo String?
+ passwordHash String?
+ sessionVersion Int @default(0)
+ failedLogins Int @default(0)
+ lockedUntil DateTime?
+ createdAt DateTime @default(now())
+ students Student[]
 }
 model QuizAttempt {
  adjustedMarks Int?

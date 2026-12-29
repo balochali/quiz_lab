@@ -69,6 +69,14 @@ MCQs use four options and one correct answer. Fill-in-the-blank questions accept
 
 Student text answers are autosaved after typing pauses and when the field loses focus. Save answer can also be used explicitly. Existing MCQ quizzes and answer selections are retained by the migration.
 
+## Student accounts
+
+Students sign in at /student/login with their roll number. Set STUDENT_DEFAULT_PASSWORD (at least 8 characters) to open student sign in. It works only until a student chooses their own password, which is required on first sign in. Restart or redeploy after changing it.
+
+Accounts are created from existing students by the migration and when a new student starts a quiz. Spaces, dashes, and letter case in roll numbers are ignored. Records with any other difference, such as an extra digit, get no account and show Check roll number in Results. Use Edit there to move the attempt to the correct student.
+
+Students can change their name, picture, and password, but not their roll number. Marks appear once released. The question review also waits until the quiz link closes, and does not reveal the correct answer. A platform administrator can reset a forgotten password under Students.
+
 ## Correct marks after submissions
 
 For a mistaken question mark allocation, open Quizzes → View quiz → Correct question marks. First close the student link through Link & leaderboard and wait for active attempts to finish. Select the question, enter the corrected marks, and confirm regrading. The quiz total and all saved attempt scores are updated together, including leaderboard and CSV results.

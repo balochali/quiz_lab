@@ -6,6 +6,8 @@ import { cookieOptions, hashToken } from "./auth";
 import { finalMarks } from "./score-adjustments";
 import { gradeAttempt } from "./grading";
 import { quizLinkClosed } from "./quiz-schedule";
+import { normalizeRollNumber } from "./roll-number";
+import { studentRecord } from "./student-record";
 import { db } from "./db";
 
 const IN_PROGRESS = "IN_PROGRESS";
@@ -14,7 +16,7 @@ const navigationPosition = (order: string): number => { const value = JSON.parse
 const cookieName = (id: string) => "attempt_" + id;
 const studentSchema = z.object({
   name: z.string().trim().min(1).max(150),
-  rollNumber: z.string().trim().min(1).max(80).transform(value => value.toUpperCase()),
+  rollNumber: z.string().trim().min(1).max(80).transform(normalizeRollNumber),
   semester: z.string().trim().regex(/^(?:[1-9]|1[0-9]|20)$/, "Enter only a semester number from 1 to 20, for example 3 or 6."),
 });
 export const eventSchema = z.discriminatedUnion("type", [
@@ -71,11 +73,11 @@ export async function startAttempt(code: string, input: unknown) {
     if (!quiz || !quiz.questions.length) return { error: "This quiz is unavailable." };
     if (quizLinkClosed(quiz)) return { error: "This quiz link is closed. New attempts are no longer accepted." };
     if (quiz.opensAt && quiz.opensAt.getTime() > Date.now()) return { error: "This quiz has not opened yet." };
-    const person = await tx.student.upsert({
-      where: { rollNumber: student.data.rollNumber }, update: {}, create: student.data,
-    });
-    const activeKey = quiz.id + ":" + person.id;
-    const active = await tx.quizAttempt.findUnique({ where: { activeKey } });
+    const person = await studentRecord(tx, student.data);
+    // One student can have older records typed with spaces or dashes, so match on the account.
+    const owner = person.accountId ? { student: { accountId: person.accountId } } : { studentId: person.id };
+    const activeKey = quiz.id + ":" + (person.accountId ?? person.id);
+    const active = await tx.quizAttempt.findFirst({ where: { quizId: quiz.id, status: IN_PROGRESS, ...owner } });
     const now = new Date();
     if (active && active.endsAt <= now) await finish(tx, active.id, "EXPIRED", active.endsAt);
     else if (active) {
@@ -83,7 +85,7 @@ export async function startAttempt(code: string, input: unknown) {
       if (previousToken && hashToken(previousToken) === active.tokenHash) return { id: active.id, resume: true };
       return { error: "This roll number already has an active attempt." };
     }
-    if (!quiz.multipleAttempts && await tx.quizAttempt.findFirst({ where: { quizId: quiz.id, studentId: person.id } })) {
+    if (!quiz.multipleAttempts && await tx.quizAttempt.findFirst({ where: { quizId: quiz.id, ...owner } })) {
       return { error: "This roll number has already attempted the quiz." };
     }
     const optionOrders = Object.fromEntries(quiz.questions.map(q => [q.id, shuffled(q.options.map(o => o.id), quiz.randomOptions)]));

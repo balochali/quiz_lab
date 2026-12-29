@@ -18,6 +18,6 @@ export default function Home() {
       <article className="card"><Clock /><h3>Ready, set, quiz</h3><p>Scheduled starts and a focused exam experience.</p></article>
       <article className="card"><Trophy /><h3>See the progress</h3><p>Automatic grading and results in one place.</p></article>
     </div>
-    <p className="muted">Taking a quiz? Open the link shared by your lecturer.</p>
+    <p className="muted">Taking a quiz? Open the link shared by your lecturer. Looking for your marks? <Link href="/student">Student sign in</Link></p>
   </main>;
 }

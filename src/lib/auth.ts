@@ -6,13 +6,13 @@ import { db } from "./db";
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 export const cookieOptions = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } as const;
 
-function sign(value: string) {
+export function sign(value: string) {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32) throw new Error("Set SESSION_SECRET to at least 32 characters");
   return createHmac("sha256", secret).update(value).digest("hex");
 }
 
-function equal(a: string, b: string) {
+export function equal(a: string, b: string) {
   return a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 }
 
