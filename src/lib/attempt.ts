@@ -88,7 +88,8 @@ export async function startAttempt(code: string, input: unknown) {
     if (!quiz.multipleAttempts && await tx.quizAttempt.findFirst({ where: { quizId: quiz.id, ...owner } })) {
       return { error: "This roll number has already attempted the quiz." };
     }
-    const optionOrders = Object.fromEntries(quiz.questions.map(q => [q.id, shuffled(q.options.map(o => o.id), quiz.randomOptions)]));
+    // Everyone answers the same projected question together, so projector mode always gives each student their own option order.
+    const optionOrders = Object.fromEntries(quiz.questions.map(q => [q.id, shuffled(q.options.map(o => o.id), quiz.randomOptions || quiz.projectorMode)]));
     const order = shuffled(quiz.questions.map(q => q.id), quiz.randomQuestions && !quiz.projectorMode);
     const attempt = await tx.quizAttempt.create({
       data: {
